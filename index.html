@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Dice Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1e;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 750px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            letter-spacing: 1px;
+            color: #ff4757;
+        }
+
+        p.subtitle {
+            color: #aaa;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .selector-box {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .option-btn {
+            background: transparent;
+            border: none;
+            color: #ccc;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .option-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .option-btn.active {
+            background: #1e90ff;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(30, 144, 255, 0.4);
+        }
+
+        .dice-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            min-height: 180px;
+        }
+
+        .dice-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dice {
+            width: 110px;
+            height: 110px;
+            background-color: #fff;
+            border-radius: 22px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 4px solid #222;
+        }
+
+        .dice-text {
+            margin-top: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            min-height: 26px;
+        }
+
+        .main-roll-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 16px 60px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .main-roll-btn:hover {
+            background: #ff6b81;
+        }
+
+        .main-roll-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Color Dice</h1>
+        <p class="subtitle">Choose how many dice you want to roll:</p>
+        
+        <div class="selector-box">
+            <button class="option-btn active" onclick="selectMode(1)">1 DICE</button>
+            <button class="option-btn" onclick="selectMode(2)">2 DICE</button>
+            <button class="option-btn" onclick="selectMode(3)">3 DICE</button>
+            <button class="option-btn" onclick="selectMode(4)">4 DICE</button>
+        </div>
+        
+        <div class="dice-display" id="diceDisplay"></div>
+        
+        <button class="main-roll-btn" id="rollBtn" onclick="rollAll()">ROLL</button>
+    </div>
+
+    <script>
+        const colors = [
+            { hex: "#1e90ff", name: "Blue" },
+            { hex: "#9b59b6", name: "Purple" },
+            { hex: "#eccc68", name: "Yellow" },
+            { hex: "#ff4757", name: "Red" },
+            { hex: "#2ed573", name: "Green" },
+            { hex: "#ffa502", name: "Orange" }
+        ];
+
+        let selectedDiceCount = 1;
+        let rolling = false;
+
+        function selectMode(diceCount) {
+            if (rolling) return;
+            selectedDiceCount = diceCount;
+            
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, index) => {
+                if (index + 1 === diceCount) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            buildDiceLayout();
+        }
+
+        function buildDiceLayout() {
+            const display = document.getElementById("diceDisplay");
+            display.innerHTML = ""; 
+
+            for (let i = 0; i < selectedDiceCount; i++) {
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                display.innerHTML += `
+                    <div class="dice-card">
+                        <div class="dice" id="box-${i}" style="background-color: ${randomColor.hex}"></div>
+                        <div class="dice-text" id="text-${i}">${randomColor.name}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function rollAll() {
+            if (rolling) return;
+            rolling = true;
+
+            const rollBtn = document.getElementById('rollBtn');
+            rollBtn.disabled = true;
+            rollBtn.innerText = "ROLLING...";
+
+            for (let i = 0; i < selectedDiceCount; i++) {
+                const dice = document.getElementById(`box-${i}`);
+                const text = document.getElementById(`text-${i}`);
+
+                const rotation = Math.floor(Math.random() * 360) + 720;
+                dice.style.transform = `rotate(${rotation}deg)`;
+                text.innerText = "...";
+
+                let ticks = 0;
+                const miniInterval = setInterval(() => {
+                    dice.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)].hex;
+                    ticks++;
+                    if (ticks > 10) clearInterval(miniInterval);
+                }, 50);
+
+                setTimeout(() => {
+                    const finalColor = colors[Math.floor(Math.random() * colors.length)];
+                    dice.style.backgroundColor = finalColor.hex;
+                    text.innerText = finalColor.name;
+                    dice.style.transform = "rotate(0deg)";
+                    
+                    if (i === selectedDiceCount - 1) {
+                        rollBtn.disabled = false;
+                        rollBtn.innerText = "ROLL";
+                        rolling = false;
+                    }
+                }, 600);
+            }
+        }
+
+        window.onload = buildDiceLayout;
+    </script>
+
+</body>
+</html>
